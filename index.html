@@ -37,6 +37,27 @@
     color: #555;
     font-weight: 500;
   }
+  .top-actions{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap: wrap;
+    margin: 10px 0 14px 0;
+  }
+  .top-actions button{
+    width:auto;
+    padding: 8px 15px;
+    border-radius: 6px;
+    font-weight: bold;
+    border:none;
+    cursor:pointer;
+    font-family: 'Vazirmatn', sans-serif;
+  }
+  .info-btn{ background:#17a2b8; color:#fff; }
+  .info-btn:hover{ background:#138496; }
+  .guide-btn{ background:#ffc107; color:#111; }
+  .guide-btn:hover{ background:#e0a800; }
+
   .input-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
@@ -162,6 +183,51 @@
     display: none;
   }
 
+  /* Modal */
+  .modal-backdrop{
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    display: none;
+    z-index: 9999;
+  }
+  .modal{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(520px, 92vw);
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    border: 2px solid #0077b6;
+    direction: rtl;
+    font-family: 'Vazirmatn', sans-serif;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  }
+  .modal h3{
+    margin: 0 0 10px 0;
+    font-size: 1.05rem;
+    color: #0077b6;
+  }
+  .modal p, .modal li{
+    font-size: .95rem;
+    line-height: 1.7;
+    margin: 6px 0;
+    color: #222;
+  }
+  .modal .close-btn{
+    float: left;
+    background: #6c757d;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .modal .close-btn:hover{ background:#5a6268; }
+
   @media print {
     @page {
       margin: 10mm;
@@ -175,7 +241,7 @@
       font-size: 11px;
     }
 
-    .header-container, footer.main-footer, .controls, .action-buttons {
+    .header-container, footer.main-footer, .controls, .action-buttons, .top-actions {
       display: none !important;
     }
 
@@ -245,6 +311,12 @@
     <div class="author-main">طراحی و ساخت برنامه: Mosayeb Khani</div>
   </div>
 
+  <!-- دکمه‌ها بالای صفحه -->
+  <div class="top-actions">
+    <button class="info-btn" onclick="showAuthorInfo()">اطلاعات نویسنده</button>
+    <button class="guide-btn" onclick="showUserGuide()">راهنمای استفاده</button>
+  </div>
+
   <div class="controls">
     <div class="product-name-unit">
       <div class="input-block">
@@ -306,6 +378,7 @@
       <tbody>
       </tbody>
     </table>
+
     <div class="action-buttons">
       <button class="share-btn" onclick="shareAll()">اشتراک‌گذاری</button>
       <button class="print-btn" onclick="printReport()">چاپ گزارش</button>
@@ -313,13 +386,21 @@
   </div>
 </div>
 
+<div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+  <div id="modalContent" class="modal">
+    <button class="close-btn" onclick="closeModal()">بستن</button>
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
 <div id="printFooter" aria-hidden="true" role="contentinfo" class="main-footer">
-  <span>Mosayeb Khani - mosayeb872@gmail.com</span>
+  <span>نویسنده: مصیب خانی - mosayeb872@gmail.com</span>
   <span>انتشار این برنامه مجاز است</span>
 </div>
 
 <footer class="main-footer" role="contentinfo">
-  <span>Mosayeb Khani - mosayeb872@gmail.com</span>
+  <span>نویسنده: مصیب خانی - mosayeb872@gmail.com</span>
   <span>انتشار این برنامه مجاز است</span>
 </footer>
 
@@ -399,7 +480,7 @@
       bhLow = true;
     }
 
-    const status = issues.length === 0 ? 'مناسب' : issues.join('، ');
+    const status = issues.length === 0 ? 'مورد تأیید' : issues.join('، ');
 
     const tbody = document.querySelector('#resultsTable tbody');
     document.getElementById('tableContainer').style.display = 'block';
@@ -429,7 +510,11 @@
     `;
     tbody.appendChild(newRow);
 
-    lastCalculation = { productName: selectedProductName, ol: ol === Infinity ? 'نامحدود' : ol.toFixed(1) + '%', status };
+    lastCalculation = {
+      productName: selectedProductName,
+      ol: ol === Infinity ? 'نامحدود' : ol.toFixed(1) + '%',
+      status
+    };
 
     const resDiv = document.getElementById('result');
     resDiv.style.display = 'block';
@@ -455,13 +540,13 @@
 
     for (let row of tbody.children) {
       const cells = row.cells;
-      text += `قالب: ${cells[0].innerText} (محصول: ${lastCalculation.productName}), sl: ${cells[1].innerText}, st: ${cells[2].innerText}, ch: ${cells[3].innerText}, bh: ${cells[4].innerText}, te: ${cells[5].innerText}, tb: ${cells[6].innerText}, diff: ${cells[7].innerText}, free: ${cells[8].innerText}, %ol: ${cells[9].innerText}, وضعیت: ${cells[10].innerText}\n`;
+      text += `قالب: ${cells[0].innerText} , sl: ${cells[1].innerText}, st: ${cells[2].innerText}, ch: ${cells[3].innerText}, bh: ${cells[4].innerText}, te: ${cells[5].innerText}, tb: ${cells[6].innerText}, diff: ${cells[7].innerText}, free: ${cells[8].innerText}, %ol: ${cells[9].innerText}, وضعیت: ${cells[10].innerText}\n`;
     }
 
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'گزارش درگیری (Overlap%)',
+          title: 'گزارش آنالیز (Overlap%)',
           text: text
         });
       } catch (err) {
@@ -488,12 +573,67 @@
       return;
     }
 
-    document.getElementById('reportTitle').textContent = `گزارش محاسبات محصول: ${lastCalculation.productName}`;
+    document.getElementById('reportTitle').textContent = `گزارش محاسبات و آنالیز محصول: ${lastCalculation.productName}`;
     document.querySelector('#reportTitleContainer .reportDate').textContent = `تاریخ گزارش: ${getPersianDate()}`;
 
     document.getElementById('tableContainer').style.display = 'block';
 
     window.print();
+  }
+
+  // Modal handlers
+  function openModal(title, htmlBody){
+    const backdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+
+    modalTitle.textContent = title;
+    modalBody.innerHTML = htmlBody;
+
+    backdrop.style.display = 'block';
+    backdrop.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeModal(){
+    const backdrop = document.getElementById('modalBackdrop');
+    backdrop.style.display = 'none';
+    backdrop.setAttribute('aria-hidden', 'true');
+  }
+
+  document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+    if(e.target.id === 'modalBackdrop') closeModal();
+  });
+
+  function showAuthorInfo(){
+    openModal(
+      'اطلاعات نویسنده',
+      `
+        <p><strong>مصیب خانی</strong></p>
+        <ul style="padding-right:18px; margin:0;">
+          <li>تلفن: <a href="tel:09173206052">09173206052- 09303661270</a></li>
+          <li>ایمیل: <a href="mailto:mosayeb872@gmail.com">mosayeb872@gmail.com</a></li>
+        </ul>
+        <p style="margin-top:12px; color:#555;">
+          منتظر نظرات شما برای ارتقا برنامه هستم.
+        </p>
+      `
+    );
+  }
+
+  function showUserGuide(){
+    openModal(
+      'راهنمای استفاده',
+      `
+        <ol style="padding-right:18px; margin:0; direction: rtl;">
+          <li>نام محصول و واحد اندازه‌گیری را از لیست انتخاب کنید.</li>
+          <li>مقادیر <strong>SL</strong>، <strong>ST</strong>، <strong>CH</strong>، <strong>BH</strong>، <strong>Te</strong> و <strong>Tb</strong> را وارد کنید.</li>
+          <li>روی دکمه <strong>محاسبه</strong> کلیک کنید.</li>
+          <li>نتیجه در پایین صفحه نشان داده می‌شود و هر قالب در جدول ذخیره می‌گردد.</li>
+          <li>سلول‌های قرمز یعنی آن مورد (طبق منطق برنامه) احتمال بیشتری دارد.</li>
+          <li>برای خروجی از <strong>چاپ گزارش</strong> یا <strong>اشتراک‌گذاری</strong> استفاده کنید.</li>
+        </ol>
+      `
+    );
   }
 </script>
 
